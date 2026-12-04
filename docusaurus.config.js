@@ -124,6 +124,28 @@ const config = {
           },
         ],
       },
+      // Mermaid: wrap long labels instead of letting them run past their box.
+      // htmlLabels + wrappingWidth wrap flowchart labels; maxNodeWidth wraps mindmap nodes.
+      mermaid: {
+        options: {
+          flowchart: {
+            htmlLabels: true,
+            useMaxWidth: true,
+            wrappingWidth: 180,
+          },
+          mindmap: {
+            useMaxWidth: true,
+            maxNodeWidth: 200,
+          },
+          quadrantChart: {
+            useMaxWidth: true,
+            chartWidth: 560,
+            chartHeight: 560,
+            pointLabelFontSize: 13,
+            quadrantLabelFontSize: 15,
+          },
+        },
+      },
       prism: {
         theme: prismThemes.github,
         darkTheme: prismThemes.dracula,
