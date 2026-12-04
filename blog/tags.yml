@@ -38,6 +38,16 @@ compiler:
   permalink: /compiler
   description: Cara kerja compiler dan toolchain
 
+database:
+  label: Database
+  permalink: /database
+  description: Database, query, dan performanya
+
+indexing:
+  label: Indexing
+  permalink: /indexing
+  description: Index database dan cara merancangnya
+
 komik-sains:
   label: Komik Sains
   permalink: /komik-sains

@@ -1,0 +1,159 @@
+---
+title: "Indexing Database: Daftar Isi yang Bisa Jadi Beban"
+description: Cerita bergambar tentang kenapa database butuh index, bagaimana B-Tree dan Hash bekerja, pengaruh tipe data, cara membaca EXPLAIN, dan cara merancang index yang tepat.
+tags: [database, indexing, komik-sains]
+---
+
+Kenapa query di tabel besar bisa lambat, dan kenapa menambah index tidak selalu jadi jawabannya? Ikuti Rani dan Profesor Gen di perpustakaan raksasa tempat semua data disimpan.
+
+## Babak 1: Buku Raksasa Tanpa Daftar Isi
+
+**Latar:** Sebuah perpustakaan raksasa. Profesor Gen dan Rani berdiri di depan sebuah buku setebal dua meter.
+
+{/* truncate */}
+
+**Rani:** "Prof, kenapa sih database butuh *index*? Kalau kita cari satu data, bukankah database tinggal baca saja semua barisnya sampai ketemu?"
+
+**Profesor Gen:** "Bisa, tapi itu bunuh diri. Bayangkan kamu harus mencari satu kalimat di buku setebal ini, tapi bukunya tidak punya daftar isi atau indeks di belakang. Kamu harus membaca dari halaman pertama sampai terakhir. Itulah yang disebut **Sequential Scan**."
+
+**Rani:** "Jadi, *index* itu seperti daftar isi di belakang buku?"
+
+**Profesor Gen:** "Tepat! Tanpa *index*, database harus memeriksa **setiap baris** satu per satu. Dengan *index*, database bisa langsung 'melompat' ke halaman yang tepat. Semakin besar tabelnya, semakin besar perbedaannya. Untuk tabel dengan jutaan baris, *Sequential Scan* bisa memakan waktu berdetik-detik, sementara *Index Scan* hanya butuh **hitungan milidetik**."
+
+**Rani:** "Berarti *index* selalu mempercepat, dong?"
+
+**Profesor Gen:** "Belum tentu. *Index* itu ibarat daftar isi yang harus **diperbarui setiap kali** ada halaman baru. Kalau kamu terlalu banyak menulis (INSERT/UPDATE), memperbarui daftar isi itu malah jadi beban. Jadi, *index* adalah alat untuk **membaca**, tapi ia punya 'harga' saat **menulis**."
+
+```mermaid
+flowchart TD
+    A["Query: Cari ID = 500"] --> B{"Ada Index?"}
+    B -- Tidak --> C["Sequential Scan<br>Baca SEMUA baris (1..N)"]
+    B -- Ya --> D["Index Scan<br>Lompat langsung ke baris target"]
+    C --> E["Lambat untuk tabel besar<br>(O(N))"]
+    D --> F["Cepat<br>(O(log N) atau O(1))"]
+
+    style C fill:#ffcccc,stroke:#333
+    style D fill:#d4edda,stroke:#333
+```
+
+## Babak 2: Dua Jenis Peta Harta Karun dan Bentuk Datanya
+
+**Latar:** Ruang kendali dengan dua layar besar. Layar kiri menampilkan pohon bercabang; layar kanan menampilkan peti-peti bernomor.
+
+**Rani:** "Jadi, *index* itu bentuknya seperti apa? Apa semuanya sama?"
+
+**Profesor Gen:** "Ada dua jenis utama yang perlu kamu kenal. Yang pertama, **B-Tree**. Ini seperti **peta jalan berlapis**. Ia menyimpan data dalam struktur pohon yang seimbang (*balanced tree*). Setiap kali kamu mencari, kamu mulai dari 'gerbang tol' paling atas, lalu memilih cabang yang mengarah ke tujuanmu, sampai tiba di halaman daun yang berisi data."
+
+**Rani:** "Jadi, B-Tree cocok untuk apa saja?"
+
+**Profesor Gen:** "B-Tree sangat serbaguna. Ia bisa menangani pencarian **persamaan** (`=`, `IN`), **rentang** (`>`, `<`, `BETWEEN`), bahkan **pengurutan** (`ORDER BY`). Karena strukturnya berlapis, ia tidak perlu memindai seluruh *index* untuk menemukan satu titik; ia cukup turun beberapa level saja."
+
+**Rani:** "Kalau yang di layar kanan itu apa?"
+
+**Profesor Gen:** "Itu **Hash Index**. Ini seperti **lemari dengan ribuan kotak**. Setiap nilai (misalnya ID) dimasukkan ke sebuah fungsi *hash*, dan hasilnya adalah nomor kotak tempat data itu disimpan. Untuk mencari satu ID spesifik, database tinggal menghitung *hash*-nya, lalu **langsung membuka kotak itu**. Satu langkah, tanpa perlu turun berlapis-lapis."
+
+**Rani:** "Berarti Hash lebih cepat, dong?"
+
+**Profesor Gen:** "Untuk **pencarian persamaan** (`=`), ya, Hash bisa sangat cepat, hampir **O(1)**. Tapi ada batasnya. Hash **tidak bisa** digunakan untuk pencarian rentang (`WHERE tanggal > '2024-01-01'`). Selain itu, Hash hanya menyimpan nilai *hash*-nya, bukan nilai aslinya, sehingga database tetap harus mengambil baris asli dari tabel. Untuk data unik seperti **UUID atau URL yang panjang**, Hash bisa jauh lebih kecil dan hemat ruang daripada B-Tree."
+
+**Rani:** "Lalu, apa hubungannya dengan **tipe data**? Aku sering lihat orang pakai `VARCHAR` untuk semua hal."
+
+**Profesor Gen:** "Nah, ini kesalahan umum. Tipe data menentukan **ukuran** dan **cara membandingkan** nilai di dalam *index*. Bayangkan kamu punya dua buku catatan: satu untuk **angka** (`INT`, 4 byte) dan satu untuk **teks panjang** (`VARCHAR(255)`, bisa 255 byte)."
+
+**Rani:** "Yang teks panjang pasti lebih berat, ya?"
+
+**Profesor Gen:** "Betul. *Index* pada kolom `VARCHAR` jauh **lebih besar** daripada *index* pada kolom `INT`. *Index* yang besar berarti lebih banyak halaman disk yang harus dibaca, lebih banyak memori yang terpakai, dan perbandingan string yang jauh lebih lambat daripada perbandingan angka. Untuk kolom yang sering di-*index* dan di-*join*, **selalu pilih tipe data yang paling kecil dan paling tepat**. Menggunakan `BIGINT` untuk data yang cukup `INT`, atau `TEXT` untuk data yang seharusnya `INT`, adalah bom waktu saat data sudah membesar."
+
+```mermaid
+flowchart LR
+    subgraph "B-Tree: Peta Berlapis"
+        Root["Root Node"] --> B1["Cabang A"]
+        Root --> B2["Cabang B"]
+        B1 --> L1["Daun: 10, 20"]
+        B1 --> L2["Daun: 30, 40"]
+        B2 --> L3["Daun: 50, 60"]
+    end
+
+    subgraph "Hash: Lemari Kotak"
+        H["Hash('ID-123') = Kotak 07"]
+        H --> Bucket["Kotak 07<br>Data ID-123"]
+    end
+```
+
+## Babak 3: Sihir EXPLAIN dan Studi Kasus Nyata
+
+**Latar:** Ruang simulasi. Profesor Gen mengetik sebuah query di terminal, lalu muncul rencana eksekusi berwarna-warni.
+
+**Rani:** "Prof, bagaimana kita tahu kalau *index* kita benar-benar dipakai? Atau malah database memilih cara yang lambat?"
+
+**Profesor Gen:** "Di sinilah **`EXPLAIN`** berperan. Perintah ini adalah **sinar-X** untuk query-mu. Ia tidak menjalankan query-nya, tapi menunjukkan **rencana eksekusi** yang akan diambil oleh *query planner*. Hati-hati: `EXPLAIN ANALYZE` justru menjalankan query sungguhan."
+
+**Rani:** "Apa yang harus aku lihat dari output-nya?"
+
+**Profesor Gen:** "Pertama, lihat **jenis scan**-nya. Apakah ia memilih `Seq Scan` (pemindaian penuh) atau `Index Scan`? Kedua, lihat **estimasi biaya** (`cost`) dan **jumlah baris** (`rows`). Jika kamu melihat `Seq Scan` pada tabel besar padahal kamu mencari sedikit baris, itu tanda bahaya."
+
+**Rani:** "Bisa kasih contoh nyata?"
+
+**Profesor Gen:** "Tentu. Bayangkan tabel `transaksi` dengan **227 juta baris**, sebagai contoh ilustrasi. Tanpa *index*, query sederhana untuk mencari satu transaksi bisa memakan waktu **puluhan detik**. Setelah kita pasang *index* pada kolom yang dicari, waktunya bisa turun drastis menjadi **kurang dari 0,1 detik**. Angka pastinya selalu harus kamu ukur sendiri di sistemmu."
+
+**Rani:** "Wow! Jadi sebesar itu pengaruhnya?"
+
+**Profesor Gen:** "Tapi ingat, tidak semua query dipercepat oleh *index*. Untuk query **agregasi** yang membaca sebagian besar tabel, pemindaian penuh (`Seq Scan`) bisa justru **lebih cepat** daripada *index*. Mengapa? Karena *index* sering memaksa database membaca dalam urutan acak (*random I/O*), sementara `Seq Scan` membaca dalam urutan berurutan (*sequential I/O*), yang lebih efisien saat data yang dibaca banyak."
+
+**Rani:** "Jadi, `EXPLAIN` memberitahu kita kapan harus pasang *index*, dan kapan harus **membiarkannya**?"
+
+**Profesor Gen:** "Tepat sekali. `EXPLAIN` adalah kompas. Tanpa itu, kamu hanya menebak-nebak."
+
+```mermaid
+sequenceDiagram
+    participant R as Rani
+    participant DB as Query Planner
+    participant E as EXPLAIN
+
+    R->>DB: Kirim Query
+    DB->>E: "Tolong buat rencana"
+    E-->>R: Tampilkan: Seq Scan? Index Scan?
+    Note over R,E: Jika "Seq Scan" pada tabel besar<br>dan filter ketat → Pertimbangkan Index
+    Note over R,E: Jika "Seq Scan" untuk agregasi<br>besar → Mungkin sudah optimal
+```
+
+## Babak 4: Kekuatan Selektivitas dan Seni Meracik Index
+
+**Latar:** Kembali ke perpustakaan. Profesor Gen menunjukkan dua rak buku yang berbeda.
+
+**Rani:** "Jadi, semua kolom harus di-*index* supaya cepat, dong?"
+
+**Profesor Gen:** "**Sama sekali tidak!** Ini kesalahpahaman paling berbahaya. *Index* hanya berguna jika kolomnya punya **selektivitas tinggi** (*high selectivity*). Artinya, nilai di kolom itu **bervariasi dan unik**."
+
+**Rani:** "Apa contohnya?"
+
+**Profesor Gen:** "Kolom `jenis_kelamin` hanya punya dua nilai: 'L' dan 'P'. Kalau kamu membuat *index* di situ, lalu mencari 'L', *index* itu akan mengembalikan **sekitar setengah dari seluruh tabel**. Database akan berpikir, 'Untuk apa aku lewat *index* kalau ujung-ujungnya harus baca setengah tabel juga?' Akhirnya, ia akan mengabaikan *index* itu dan memilih `Seq Scan`. Sebaliknya, kolom `email` atau `nomor_ktp` yang hampir semuanya unik, sangat selektif. Di situlah *index* bersinar."
+
+**Rani:** "Jadi, *index* di kolom yang isinya berulang itu buang-buang ruang?"
+
+**Profesor Gen:** "Betul. Bahkan lebih buruk: ia **memperlambat** operasi tulis, karena setiap `INSERT` harus memperbarui *index* yang tidak berguna itu. Aturan emasnya: **index-lah kolom yang sering muncul di `WHERE`, `JOIN`, dan `ORDER BY`, serta memiliki banyak nilai unik**."
+
+**Rani:** "Kalau begitu, bagaimana kalau kita sering mencari kombinasi dua kolom, misalnya `kota` dan `tanggal_lahir`?"
+
+**Profesor Gen:** "Di situlah **Composite Index** berperan. Kamu bisa membuat satu *index* yang mencakup **dua kolom sekaligus**, misalnya `(kota, tanggal_lahir)`. *Index* ini akan sangat efisien untuk query yang memfilter berdasarkan `kota` **dan** `tanggal_lahir` secara bersamaan. Ibaratnya, kamu punya satu daftar isi yang terurut berdasarkan kota, lalu di dalamnya terurut berdasarkan tanggal."
+
+**Rani:** "Kalau aku cuma mencari `tanggal_lahir` saja, index itu masih berguna?"
+
+**Profesor Gen:** "Tidak efisien. Daftar isinya terurut kota dulu, baru tanggal. Urutan kolom itu penting: kolom pertama harus ada di filter agar index itu dipakai secara optimal. Untuk pencarian tanggal saja, kamu butuh index tersendiri."
+
+**Rani:** "Jadi, *indexing* itu bukan sekadar 'pasang banyak index'. Ini soal **merancang** index yang tepat untuk **pola query** yang tepat."
+
+**Profesor Gen:** "Tepat sekali. *Index* adalah alat yang sangat kuat, tapi seperti semua alat, ia bisa menjadi bumerang jika digunakan tanpa pemahaman. **Kenali datamu, kenali query-mu, dan biarkan `EXPLAIN` menjadi panduanmu.**"
+
+```mermaid
+flowchart TD
+    A["Kolom sering di-WHERE/JOIN?"] -->|Tidak| B["Jangan di-index"]
+    A -->|Ya| C{"Selektivitas Tinggi?<br>(banyak nilai unik)"}
+    C -->|Tidak| D["Index kurang berguna<br>(malah memperlambat tulis)"]
+    C -->|Ya| E["Buat Index"]
+    E --> F{"Sering filter kombinasi kolom?"}
+    F -->|Ya| G["Composite Index<br>(mis. kota, tanggal)"]
+    F -->|Tidak| H["Single-column Index"]
+    G --> I["Verifikasi dengan EXPLAIN"]
+    H --> I
+```
