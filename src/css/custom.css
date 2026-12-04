@@ -2,29 +2,216 @@
  * Any CSS included here will be global. The classic template
  * bundles Infima by default. Infima is a CSS framework designed to
  * work well for content-centric websites.
+ *
+ * Visual system: Minimalism & Swiss Style. Black/white grid, sans-serif,
+ * no gradients or shadows, 2px top rules instead of card borders,
+ * 1px light-grey section dividers.
  */
 
-/* You can override the default Infima variables here. */
+/* Swiss tokens. Dark mode swaps the neutral pair so components stay in sync. */
 :root {
-  --ifm-color-primary: #2e8555;
-  --ifm-color-primary-dark: #29784c;
-  --ifm-color-primary-darker: #277148;
-  --ifm-color-primary-darkest: #205d3b;
-  --ifm-color-primary-light: #33925d;
-  --ifm-color-primary-lighter: #359962;
-  --ifm-color-primary-lightest: #3cad6e;
+  --swiss-black: #000000;
+  --swiss-white: #FFFFFF;
+  --swiss-paper: #F5F1E8; /* alternate section bands */
+  --swiss-grey: #808080; /* dividers and disabled states only, never text */
+  --swiss-tan: #B38B6D; /* sparing accent rules and hovers, never text */
+  --swiss-text: #4B5563; /* secondary text */
+  --swiss-rule: #E5E7EB; /* 1px section dividers */
+  --swiss-hover: #1F2937; /* solid button hover */
+  --swiss-footer-bg: #000000;
+  --swiss-footer-text: #FFFFFF;
+  --swiss-footer-link: #D1D5DB;
+
+  /* Infima overrides */
+  --ifm-color-primary: #000000;
+  --ifm-color-primary-dark: #1F2937;
+  --ifm-color-primary-darker: #111827;
+  --ifm-color-primary-darkest: #000000;
+  --ifm-color-primary-light: #374151;
+  --ifm-color-primary-lighter: #4B5563;
+  --ifm-color-primary-lightest: #6B7280;
+  --ifm-background-color: var(--swiss-white);
+  --ifm-background-surface-color: var(--swiss-white);
+  --ifm-font-color-base: var(--swiss-black);
+  --ifm-heading-color: var(--swiss-black);
+  --ifm-font-family-base: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ifm-heading-font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ifm-heading-font-weight: 300;
+  --ifm-heading-line-height: 1.1;
+  --ifm-line-height-base: 1.6;
+  --ifm-global-radius: 0;
+  --ifm-global-shadow-lw: none;
+  --ifm-global-shadow-md: none;
+  --ifm-global-shadow-tl: none;
+  --ifm-navbar-background-color: var(--swiss-white);
+  --ifm-navbar-shadow: none;
+  --ifm-navbar-link-hover-color: var(--swiss-text);
+  --ifm-hero-background-color: var(--swiss-white);
+  --ifm-hero-text-color: var(--swiss-black);
+  --ifm-link-color: var(--swiss-black);
+  --ifm-link-hover-color: var(--swiss-text);
+  --ifm-table-stripe-background: var(--swiss-paper);
+  --ifm-blockquote-border-color: var(--swiss-black);
   --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.06);
 }
 
-/* For readability concerns, you should choose a lighter palette in dark mode. */
+/* Dark mode: same grid, inverted neutrals. Accent stays grey-tan (never text). */
 [data-theme='dark'] {
-  --ifm-color-primary: #25c2a0;
-  --ifm-color-primary-dark: #21af90;
-  --ifm-color-primary-darker: #1fa588;
-  --ifm-color-primary-darkest: #1a8870;
-  --ifm-color-primary-light: #29d5b0;
-  --ifm-color-primary-lighter: #32d8b4;
-  --ifm-color-primary-lightest: #4fddbf;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+  --swiss-black: #FFFFFF;
+  --swiss-white: #000000;
+  --swiss-paper: #111111;
+  --swiss-text: #9CA3AF;
+  --swiss-rule: #262626;
+  --swiss-hover: #E5E7EB;
+  --swiss-footer-bg: #111111;
+  --swiss-footer-text: #FFFFFF;
+  --swiss-footer-link: #D1D5DB;
+
+  --ifm-color-primary: #FFFFFF;
+  --ifm-color-primary-dark: #E5E7EB;
+  --ifm-color-primary-darker: #D1D5DB;
+  --ifm-color-primary-darkest: #9CA3AF;
+  --ifm-color-primary-light: #F3F4F6;
+  --ifm-color-primary-lighter: #F9FAFB;
+  --ifm-color-primary-lightest: #FFFFFF;
+  --ifm-background-color: #000000;
+  --ifm-background-surface-color: #000000;
+  --ifm-font-color-base: #FFFFFF;
+  --ifm-heading-color: #FFFFFF;
+  --ifm-navbar-background-color: #000000;
+  --ifm-hero-background-color: #000000;
+  --ifm-hero-text-color: #FFFFFF;
+  --ifm-link-color: #FFFFFF;
+  --ifm-link-hover-color: #9CA3AF;
+  --ifm-navbar-link-hover-color: #9CA3AF;
+  --ifm-table-stripe-background: #111111;
+  --ifm-blockquote-border-color: #FFFFFF;
+  --docusaurus-highlighted-code-line-bg: rgba(255, 255, 255, 0.08);
+}
+
+body {
+  background: var(--swiss-white);
+  color: var(--swiss-black);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+
+h1,
+h2 {
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+/* Subtle color-change on link hover, 200ms */
+a {
+  transition: color 200ms ease;
+}
+
+/* Thin 1px divider under the navbar instead of a shadow */
+.navbar {
+  border-bottom: 1px solid var(--swiss-rule);
+}
+
+/* Infima .hero--primary rebinds hero vars to --ifm-color-primary; pin them to the neutral pair */
+.hero--primary {
+  --ifm-hero-background-color: var(--swiss-white);
+  --ifm-hero-text-color: var(--swiss-black);
+}
+
+/* Footer: solid block, no gradient or shadow */
+.footer--dark {
+  --ifm-footer-background-color: var(--swiss-footer-bg);
+  --ifm-footer-color: var(--swiss-footer-text);
+  --ifm-footer-link-color: var(--swiss-footer-link);
+  --ifm-footer-title-color: var(--swiss-footer-text);
+}
+
+.footer {
+  border-top: 1px solid var(--swiss-rule);
+}
+
+/* Grid container (12 columns, generous white space) */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 2rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 6rem 2rem;
+}
+
+section + section {
+  border-top: 1px solid var(--swiss-rule);
+}
+
+/* Alternate section band */
+.band {
+  background: var(--swiss-paper);
+}
+
+.eyebrow {
+  font-size: 0.875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--swiss-text);
+}
+
+/* Thin 2px black top rules replace card borders and shadows */
+.card {
+  background-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  border-top: 2px solid var(--swiss-black);
+  padding-top: 1.5rem;
+  color: var(--swiss-text);
+  transition: border-color 200ms ease;
+}
+
+.card:hover {
+  border-top-color: var(--swiss-tan);
+}
+
+.button {
+  padding: 1rem 2rem;
+  border: 1px solid var(--swiss-black);
+  border-radius: 0;
+  background: var(--swiss-black);
+  color: var(--swiss-white);
+  font-size: 0.875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: none;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.button:hover {
+  background: var(--swiss-hover);
+  color: var(--swiss-white);
+  text-decoration: none;
+}
+
+.button--outline {
+  background: transparent;
+  color: var(--swiss-black);
+}
+
+.button--outline:hover {
+  background: var(--swiss-black);
+  color: var(--swiss-white);
+}
+
+a:focus-visible,
+.button:focus-visible {
+  outline: 2px solid var(--swiss-black);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a,
+  .card,
+  .button {
+    transition: none;
+  }
 }
