@@ -49,12 +49,7 @@ const config = {
       'classic',
       /** @type {import('@docusaurus/preset-classic').Options} */
       ({
-        docs: {
-          sidebarPath: './sidebars.js',
-          editUrl: site.features.editPost.enabled
-            ? site.features.editPost.url
-            : undefined,
-        },
+        docs: false, // blog-only site; template docs tutorial removed
         blog: {
           showReadingTime: true,
           blogSidebarCount: 0, // single-column layout, no "Recent posts" sidebar
@@ -92,7 +87,7 @@ const config = {
         },
         items: [
           {to: '/blog', label: 'Posts', position: 'left'},
-          {to: '/blog/tags', label: 'Tags', position: 'left'},
+          {to: '/tags', label: 'Tags', position: 'left'},
           {to: '/about', label: 'About', position: 'left'},
           ...(site.features.showArchives
             ? [{to: '/archive', label: 'Archives', position: 'left'}]
