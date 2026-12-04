@@ -27,3 +27,13 @@ self-help:
   label: Self-help
   permalink: /self-help
   description: Panduan mandiri untuk perbaikan diri
+
+burnout:
+  label: Burnout
+  permalink: /burnout
+  description: Kelelahan kronis akibat stres berkepanjangan
+
+leadership:
+  label: Leadership
+  permalink: /leadership
+  description: Kepemimpinan dan kerja bersama tim
