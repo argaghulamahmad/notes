@@ -15,6 +15,7 @@ export const site = {
 
   features: {
     showArchives: true, // Archives page + nav link
+    commandPalette: true, // Ctrl/Cmd + K palette and mobile "Cari" button
     lightAndDarkMode: true, // dark mode toggle
     search: 'pagefind', // static PageFind index built by `postbuild`; false to disable
     dynamicOgImage: true, // per-post PNG generated in postBuild (plugins/site-posts)
