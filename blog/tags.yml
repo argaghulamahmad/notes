@@ -38,6 +38,16 @@ compiler:
   permalink: /compiler
   description: Cara kerja compiler dan toolchain
 
+elasticsearch:
+  label: Elasticsearch
+  permalink: /elasticsearch
+  description: Elasticsearch, index, shard, dan pencarian
+
+search:
+  label: Search
+  permalink: /search-tag
+  description: Pencarian dan relevansi hasil
+
 database:
   label: Database
   permalink: /database

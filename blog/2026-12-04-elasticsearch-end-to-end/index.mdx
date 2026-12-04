@@ -1,0 +1,152 @@
+---
+title: "Elasticsearch dari Dokumen ke Hasil Pencarian"
+description: Cerita bergambar tentang perjalanan end-to-end di Elasticsearch, dari membuat index dan shard, routing dan replikasi saat menulis, segmen yang immutable saat update, sampai boolean query saat mencari.
+tags: [elasticsearch, search, komik-sains]
+---
+
+Bagaimana dokumen JSON mentah berubah jadi hasil pencarian yang relevan? Ikuti Rani dan Profesor Gen dari gedung perpustakaan yang baru berdiri sampai ruang baca.
+
+## Babak 1: Membangun Perpustakaan dan Memilih Rak
+
+**Latar:** Sebuah aula besar yang kosong. Profesor Gen dan Rani berdiri di depan gedung baru yang akan dijadikan perpustakaan raksasa.
+
+{/* truncate */}
+
+**Rani:** "Prof, jadi Elasticsearch ini seperti perpustakaan tempat kita menyimpan data, ya? Tapi, kenapa kita harus membuat *index* dulu? Kenapa tidak langsung simpan saja?"
+
+**Profesor Gen:** "Pertanyaan bagus. Di Elasticsearch, **index** itu ibarat **lemari arsip raksasa** yang sudah diberi label dan tata letak khusus. Kita tidak bisa menaruh buku sembarangan; kita harus mendirikan lemari itu dulu. Prosesnya disebut **Create Index**. Saat mendirikannya, kita harus menentukan satu keputusan penting: **berapa banyak 'rak' (shard) utama** yang akan kita buat."
+
+**Rani:** "Shard itu apa? Kenapa harus dipecah-pecah?"
+
+**Profesor Gen:** "Bayangkan satu lemari arsip yang sangat besar. Jika semua buku ditumpuk di satu rak, mencarinya akan lambat, dan jika rak itu rusak, seluruh perpustakaan lumpuh. **Shard** adalah **partisi horizontal** dari *index* kita. Setiap shard adalah **Lucene index yang mandiri**. Dengan memecah data ke beberapa shard, kita bisa **mendistribusikan beban** ke banyak server (node) dan mencari secara paralel."
+
+**Rani:** "Jadi, jumlah shard ditentukan sejak awal? Tidak bisa diubah nanti?"
+
+**Profesor Gen:** "Tepat. Pengaturan `index.number_of_shards` bersifat **statis**. Nilai default-nya adalah 1 sejak Elasticsearch 7.0; versi sebelumnya memakai 5. Nilai ini **hanya bisa diatur saat index dibuat**. Inilah mengapa perencanaan kapasitas sangat krusial. Kita harus memprediksi seberapa besar data kita di masa depan. Selain shard utama, kita juga bisa menentukan **replica shard**, yaitu salinan dari shard utama untuk cadangan dan meningkatkan kapasitas baca."
+
+```mermaid
+flowchart TD
+    A["Klien: Buat Index 'produk'"] --> B{"Tentukan number_of_shards"}
+    B --> C["Index 'produk' Terbentuk"]
+    C --> D["Shard 0 (Primary)<br>di Node A"]
+    C --> E["Shard 1 (Primary)<br>di Node B"]
+    C --> F["Shard 2 (Primary)<br>di Node C"]
+
+    D --> G["Replica Shard 0<br>di Node B"]
+    E --> H["Replica Shard 1<br>di Node C"]
+    F --> I["Replica Shard 2<br>di Node A"]
+
+    style D fill:#cce5ff,stroke:#333
+    style E fill:#cce5ff,stroke:#333
+    style F fill:#cce5ff,stroke:#333
+```
+
+## Babak 2: Menitipkan Buku ke Rak yang Tepat
+
+**Latar:** Ruang sirkulasi. Seorang pustakawan (klien) menyerahkan sebuah buku baru (dokumen JSON) ke Profesor Gen.
+
+**Rani:** "Sekarang kita punya dokumen baru. Bagaimana Elasticsearch tahu shard mana yang harus menyimpannya? Apa dia memeriksa semua rak satu per satu?"
+
+**Profesor Gen:** "Tidak perlu. Elasticsearch menggunakan **routing**. Ia mengambil **ID dokumen** (atau nilai *routing* khusus), menghitung **hash**-nya, lalu mengambil **modulo** dari jumlah shard utama. Rumusnya sederhana: `shard_num = hash(_routing) % num_primary_shards`."
+
+**Rani:** "Jadi, ID yang sama akan selalu masuk ke shard yang sama?"
+
+**Profesor Gen:** "Betul! Ini adalah **fungsi deterministik**. Begitu kita tahu shard tujuannya, permintaan dikirim ke **shard utama (primary)** di sana. Shard utama ini bertugas **memvalidasi** dan **mengeksekusi** operasi penulisan secara lokal."
+
+**Rani:** "Lalu, bagaimana dengan data cadangannya? Apa shard utama langsung menyuruh replika menyalin?"
+
+**Profesor Gen:** "Shard utama menulis ke **translog** (buku catatan harian) dan **buffer memori**-nya sendiri terlebih dahulu. Setelah itu, ia **mengirimkan operasi yang sama ke semua replica shard yang aktif** secara paralel. Begitu shard utama dan semua replika yang sinkron (in-sync) berhasil menulis, barulah klien menerima konfirmasi **'sukses'**."
+
+**Rani:** "Jadi, 'sukses' itu artinya data sudah aman di banyak tempat, bukan hanya di satu shard?"
+
+**Profesor Gen:** "Tepat. Itulah mengapa Elasticsearch bisa diandalkan."
+
+```mermaid
+sequenceDiagram
+    participant C as Klien
+    participant Coord as Node Koordinator
+    participant P as Primary Shard
+    participant R1 as Replica 1
+    participant R2 as Replica 2
+
+    C->>Coord: Index Dokumen (ID: 123)
+    Coord->>Coord: Routing: hash(123) % 3 = Shard 1
+    Coord->>P: Kirim ke Primary Shard 1
+    P->>P: Tulis ke Translog dan Buffer
+    par Replikasi Paralel
+        P->>R1: Replikasi Operasi
+        P->>R2: Replikasi Operasi
+    end
+    R1-->>P: ACK
+    R2-->>P: ACK
+    P-->>Coord: Sukses (Primary + Replica OK)
+    Coord-->>C: 201 Created
+```
+
+## Babak 3: Memperbarui Buku dengan Cara yang Tak Biasa
+
+**Latar:** Rani mencoba mengubah satu kata di sebuah buku yang sudah ada di rak. Profesor Gen menghentikannya.
+
+**Rani:** "Prof, aku mau memperbarui satu dokumen. Aku tinggal hapus halaman lama dan tulis halaman baru, kan?"
+
+**Profesor Gen:** "Jangan! Di Elasticsearch, **segmen (tempat dokumen disimpan) itu bersifat immutable**, tidak bisa diubah. Kita tidak bisa menghapus atau mengedit dokumen di dalam segmen lama."
+
+**Rani:** "Lalu, bagaimana cara update-nya? Masa harus bongkar seluruh perpustakaan?"
+
+**Profesor Gen:** "Untungnya tidak. Ketika kamu melakukan **update**, Elasticsearch melakukan trik cerdas: **dokumen versi lama ditandai sebagai 'deleted'** di sebuah file khusus (`.del`), dan **versi barunya di-index sebagai dokumen baru di segmen baru**. Jadi, secara fisik, tidak ada yang berubah di segmen lama; kita hanya 'menambal' dengan segmen baru dan catatan penghapusan."
+
+**Rani:** "Lalu, kapan dokumen lama yang sudah ditandai 'deleted' itu benar-benar hilang? Apa tidak menumpuk selamanya?"
+
+**Profesor Gen:** "Di sinilah **segment merge** berperan. Di latar belakang, Elasticsearch secara berkala **menggabungkan segmen-segmen kecil menjadi segmen besar**. Saat penggabungan ini terjadi, dokumen-dokumen yang sudah ditandai 'deleted' **tidak disalin** ke segmen baru. Mereka benar-benar **dibersihkan dari disk**. Proses ini tidak menghentikan pencarian dan penulisan, jadi perpustakaan tetap beroperasi sambil merapikan rak."
+
+**Rani:** "Jadi, update itu sebenarnya adalah 'tambah baru' dan 'tandai mati', lalu 'bersihkan' di belakang layar. Unik juga!"
+
+```mermaid
+stateDiagram-v2
+    [*] --> Segmen_Lama: Dokumen versi 1
+    Segmen_Lama --> Ditandai_Deleted: Update (versi 2 masuk)
+    state "Segmen Baru (versi 2)" as Segmen_Baru
+    Ditandai_Deleted --> Segmen_Baru: Dokumen versi 2 di-index
+    Segmen_Lama --> Merge: Proses merge latar belakang
+    Segmen_Baru --> Merge
+    Merge --> Segmen_Bersih: Hanya versi 2 yang disalin
+    Segmen_Bersih --> [*]
+```
+
+## Babak 4: Bertanya dengan Cerdas
+
+**Latar:** Ruang baca. Rani ingin mencari buku dengan kriteria yang kompleks.
+
+**Rani:** "Sekarang dokumennya sudah ada. Bagaimana cara aku mencari yang benar? Aku sering lihat orang mencampur `must`, `filter`, dan `should`. Apa bedanya?"
+
+**Profesor Gen:** "Ini adalah seni **boolean query**. Bayangkan kamu sedang menyusun **kriteria pencarian**. Ada empat kata kunci utama: `must`, `filter`, `should`, dan `must_not`."
+
+**Rani:** "Coba jelaskan satu per satu."
+
+**Profesor Gen:** "**`must`** itu seperti 'Wajib'. Dokumen **harus** cocok, dan kecocokan ini **menambah skor relevansi**. **`filter`** juga 'Wajib', tapi **tanpa menghitung skor**. Karena tidak menghitung skor, filter **lebih cepat** dan **hasilnya bisa di-cache** oleh Elasticsearch. **`must_not`** adalah 'Dilarang'; dokumen tidak boleh cocok, dan skornya diabaikan."
+
+**Rani:** "Kalau **`should`**? Kedengarannya tidak wajib."
+
+**Profesor Gen:** "Tepat! **`should`** itu seperti 'Sebaiknya'. Dokumen **tidak wajib** cocok, tapi jika cocok, **skornya akan naik**. Ini seperti memberikan **bonus poin** untuk hasil yang lebih relevan. Namun, ada aturan penting: **jika di dalam `bool` query tidak ada `must` atau `filter`, maka setidaknya satu `should` harus cocok** (`minimum_should_match` default = 1)."
+
+**Rani:** "Jadi, `filter` untuk pencarian yang pasti-pasti saja, seperti kategori atau rentang harga, dan `should` untuk 'kalau ada yang lebih pas, utamakan'?"
+
+**Profesor Gen:** "Persis! Sebagai contoh, kamu ingin mencari buku **kategori 'teknologi'** (`filter`), yang **judulnya mengandung 'Elasticsearch'** (`must`), dan **sebaiknya** ditulis oleh **penulis yang kamu sukai** (`should`). Kombinasi ini menghasilkan pencarian yang **cepat** karena filter, namun tetap **relevan** karena must dan should."
+
+```mermaid
+flowchart TD
+    A["Query Masuk"] --> B["bool"]
+    B --> C["filter: kategori = 'teknologi'<br>(Wajib, tanpa skor, di-cache)"]
+    B --> D["must: judul ~ 'Elasticsearch'<br>(Wajib, +skor)"]
+    B --> E["should: penulis = 'Rani'<br>(Opsional, +bonus skor)"]
+
+    C --> F["Kandidat Dokumen"]
+    D --> F
+    F --> G["Hitung Skor<br>(dari must + should)"]
+    E --> G
+    G --> H["Hasil Akhir Terurut"]
+```
+
+**Rani:** "Jadi, dari membuat lemari (index), menitipkan buku (indexing), memperbaruinya dengan tambalan (update), sampai bertanya dengan kriteria berlapis (boolean query). Semuanya punya alasan desain yang masuk akal."
+
+**Profesor Gen:** "Dan kunci dari semuanya adalah **memahami alur end-to-end**-nya. Dengan begitu, kamu tidak hanya tahu *cara* menggunakannya, tapi juga *mengapa* ia bekerja seperti itu."
