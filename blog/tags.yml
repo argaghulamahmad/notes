@@ -12,3 +12,18 @@ stakeholder:
   label: Stakeholder
   permalink: /stakeholder
   description: Komunikasi dan pengambilan keputusan dengan stakeholder
+
+kesehatan-mental:
+  label: Kesehatan Mental
+  permalink: /kesehatan-mental
+  description: Kesehatan mental dan cara mengelolanya
+
+panik:
+  label: Panik
+  permalink: /panik
+  description: Panik dan kecemasan, pemicu serta cara mengelolanya
+
+self-help:
+  label: Self-help
+  permalink: /self-help
+  description: Panduan mandiri untuk perbaikan diri

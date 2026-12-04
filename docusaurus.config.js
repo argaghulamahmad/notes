@@ -38,6 +38,12 @@ const config = {
 
   plugins: ['./plugins/site-posts'],
 
+  // Mermaid code blocks in MDX are rendered as diagrams.
+  markdown: {
+    mermaid: true,
+  },
+  themes: ['@docusaurus/theme-mermaid'],
+
   // KaTeX stylesheet for LaTeX math (remark-math + rehype-katex below).
   // Pinned to the installed katex version; integrity is its SRI hash.
   stylesheets: [
