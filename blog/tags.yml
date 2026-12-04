@@ -1,19 +1,14 @@
-facebook:
-  label: Facebook
-  permalink: /facebook
-  description: Facebook tag description
+engineering:
+  label: Engineering
+  permalink: /engineering
+  description: Praktik engineering dan kualitas perangkat lunak
 
-hello:
-  label: Hello
-  permalink: /hello
-  description: Hello tag description
+proses:
+  label: Proses
+  permalink: /proses
+  description: Cara kerja tim dan prosedur operasional
 
-docusaurus:
-  label: Docusaurus
-  permalink: /docusaurus
-  description: Docusaurus tag description
-
-hola:
-  label: Hola
-  permalink: /hola
-  description: Hola tag description
+stakeholder:
+  label: Stakeholder
+  permalink: /stakeholder
+  description: Komunikasi dan pengambilan keputusan dengan stakeholder

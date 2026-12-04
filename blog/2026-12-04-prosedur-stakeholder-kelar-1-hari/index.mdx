@@ -1,0 +1,210 @@
+---
+title: "Prosedur Menghadapi Stakeholder yang Minta “Kelar dalam 1 Hari”"
+description: Cara memecah scope, menyepakati risiko, dan menetapkan standar kualitas saat ada permintaan “harus selesai hari ini”.
+tags: [engineering, proses, stakeholder]
+---
+
+Permintaan “kelar dalam 1 hari” bukan otomatis ditolak, tapi juga bukan otomatis dijanjikan. Dalam 1 hari, tim biasanya bisa menghasilkan **deliverable kecil**, belum tentu **fitur production-ready**. Yang perlu dilakukan adalah memecah scope, menyepakati risiko, dan menetapkan standar kualitas.
+
+{/* truncate */}
+
+## Prosedur 0: Siapkan aturan main sebelum request datang
+
+Yang dikerjakan:
+
+- Tentukan satu kanal resmi untuk semua permintaan: tiket, form, atau chat yang tercatat.
+- Sepakati definisi “selesai” untuk tiap jenis permintaan.
+- Tentukan kategori prioritas: incident, demo, fitur kecil, fitur besar.
+- Tetapkan kapasitas “urgent” maksimal per hari, misalnya 1 sampai 2 request.
+- Siapkan decision log untuk mencatat keputusan dan risiko yang disetujui.
+
+Harus seperti apa:
+
+- Tidak ada permintaan “urgent” yang hanya lewat lisan atau DM tanpa tiket.
+- Setiap request baru yang mengaku urgent harus menjawab: “Ini menggantikan request yang mana?”
+- Aturan ini disepakati bersama stakeholder, bukan hanya di tim engineering.
+
+## Prosedur 1: Terima dan catat permintaan
+
+Saat stakeholder bilang “ini harus kelar hari ini”, jangan langsung jawab “bisa” atau “tidak”. Ajukan enam pertanyaan wajib:
+
+1. Outcome apa yang ingin dicapai?
+2. Kenapa harus hari ini? Apa yang terjadi kalau telat?
+3. Siapa pengguna atau pihak yang terdampak?
+4. Apakah ini incident production, demo, prototipe, atau fitur production?
+5. Apa yang boleh dikorbankan: scope, kualitas, atau waktu?
+6. Kriteria diterima seperti apa?
+
+Harus seperti apa:
+
+- Semua jawaban masuk tiket.
+- Jika stakeholder tidak bisa menjawab, status request belum siap dieksekusi.
+- Engineer tidak mulai bekerja sebelum scope dan kriteria diterima jelas.
+
+## Prosedur 2: Klasifikasi permintaan
+
+| Kategori | Contoh | Target 1 hari | Standar |
+| --- | --- | --- | --- |
+| Incident P1 | Production down, pembayaran gagal | Ya, segera | Fix, rollback, monitoring, postmortem |
+| Demo/prototipe | Mockup, alur utama dengan data dummy | Ya | Bisa dilihat atau dicoba, bukan production |
+| Fitur kecil low-risk | Perubahan teks, config, UI kecil | Mungkin | Test kritikal, review, feature flag |
+| Fitur besar/high-risk | Integrasi pembayaran, perubahan data | Tidak | Butuh test, staging, canary, rollback |
+| Eksperimen | Validasi ide | Ya | Timebox, tidak janji production |
+
+Harus seperti apa:
+
+- Tidak mencampur “demo hari ini” dengan “production-ready hari ini”.
+- Fitur high-risk tidak dipaksa masuk production dalam 1 hari hanya karena diminta.
+- Jika tetap dipaksa, harus ada risk acceptance tertulis.
+
+## Prosedur 3: Potong scope menjadi deliverable 1 hari
+
+Ubah permintaan besar menjadi output kecil yang realistis dalam 1 hari. Contohnya:
+
+- Mockup yang bisa diklik.
+- API contract dan skeleton UI.
+- Alur utama jalan di staging dengan data dummy.
+- Satu fitur kecil dengan feature flag.
+- Perbaikan bug spesifik dengan test reproduksi.
+
+Harus seperti apa:
+
+- Ada daftar “yang dikerjakan hari ini” dan “yang tidak dikerjakan hari ini”.
+- Ada acceptance criteria yang bisa diuji.
+- Jika tidak ada waktu untuk test kritikal, output hanya berstatus demo atau staging, bukan production.
+
+## Prosedur 4: Negosiasi trade-off dan minta keputusan
+
+Bawa pilihan ke stakeholder, bukan penolakan. Gunakan format:
+
+> Bisa kami kejar hari ini untuk [deliverable kecil]. Untuk production-ready butuh [tambahan waktu] karena [risiko]. Kalau tetap harus hari ini, scope dipotong ke [X] dan risikonya [Y]. Mana yang dipilih?
+
+Harus seperti apa:
+
+- Stakeholder wajib memilih: scope lebih kecil, waktu lebih panjang, atau risiko diterima.
+- Keputusan dicatat di tiket, chat, atau email.
+- Engineer tidak menanggung risiko keputusan bisnis sendirian.
+
+## Prosedur 5: Eksekusi dengan timebox
+
+- Pagi: tetapkan target hari itu dan daftar yang tidak dikerjakan.
+- Freeze request lain yang tidak urgent.
+- Pakai AI untuk draft kode, test case, dan dokumentasi.
+- Siang: cek risiko dan progres. Jika meleset, komunikasikan lebih awal.
+- Sore: demo hasil atau kirim update async.
+
+Harus seperti apa:
+
+- Kode hasil AI tetap direview manusia.
+- Alur kritikal tetap diuji.
+- Tidak ada deploy production tanpa feature flag dan rollback plan.
+- Jika target tidak tercapai, status diubah menjadi demo atau staging, bukan dipaksa production.
+
+## Prosedur 6: Quality gate sebelum production
+
+Sebelum deploy ke production, jalankan checklist wajib:
+
+- [ ] Code review selesai.
+- [ ] Test alur kritikal lulus.
+- [ ] Security scan tidak menemukan isu kritis.
+- [ ] Feature flag tersedia.
+- [ ] Rollback plan jelas.
+- [ ] Monitoring dan alert aktif.
+- [ ] Ada penanggung jawab on-call.
+
+Harus seperti apa:
+
+- Jika checklist tidak lulus, jangan deploy ke production.
+- Pengecualian hanya dengan risk acceptance tertulis dari pemilik produk.
+- “Sudah jalan di laptop” bukan quality gate.
+
+## Prosedur 7: Pisahkan deploy dan release
+
+- Deploy ke production dengan feature flag mati.
+- Aktifkan bertahap: internal, sebagian kecil user, lalu semua.
+- Pantau error rate dan metrik utama.
+- Siapkan rollback atau matikan flag jika ada anomali.
+
+Harus seperti apa:
+
+- Deploy tidak sama dengan rilis ke semua pengguna.
+- Hindari deploy berisiko tinggi di akhir hari atau Jumat tanpa on-call yang siap.
+- Keputusan rilis bertahap dicatat.
+
+## Prosedur 8: Komunikasi dan demo harian
+
+Kirim update singkat setiap hari dengan format:
+
+1. Selesai hari ini.
+2. Sedang dikerjakan.
+3. Risiko atau blocker.
+4. Butuh keputusan.
+
+Harus seperti apa:
+
+- Stakeholder melihat progres setiap hari, bukan hanya saat deadline.
+- Demo dilakukan dengan data realistis, bukan hanya slide.
+- Risiko disampaikan lebih awal, bukan di menit terakhir.
+
+## Prosedur 9: Setelah selesai
+
+- Jika ada bug di production, lakukan blameless postmortem.
+- Catat kontrol apa yang gagal, lalu perbaiki.
+- Update backlog untuk technical debt.
+- Ukur lead time, change failure rate, dan recovery time.
+
+Harus seperti apa:
+
+- Postmortem fokus pada sistem, bukan menyalahkan individu.
+- Setiap incident menghasilkan minimal satu perbaikan proses atau tooling.
+- Kapasitas untuk perbaikan kualitas disisihkan tiap sprint, misalnya 15 sampai 20 persen.
+
+## Prosedur 10: Eskalasi jika stakeholder memaksa semua urgent
+
+Jika stakeholder tetap meminta semua selesai dalam 1 hari tanpa mau memilih scope, eskalasi dengan bahasa risiko:
+
+> Kami bisa mengejar semua request, tetapi berdasarkan data, change failure rate naik dan tim kehilangan kapasitas perbaikan. Kami butuh keputusan prioritas dari Bapak atau Ibu.
+
+Harus seperti apa:
+
+- Eskalasi membawa data: jumlah request dibanding kapasitas tim.
+- Eskalasi tidak membawa emosi atau keluhan.
+- Keputusan akhir dicatat dan dikomunikasikan ke tim.
+
+## Peran yang harus jelas
+
+| Peran | Tanggung jawab |
+| --- | --- |
+| Stakeholder | Menentukan prioritas dan menerima risiko |
+| Product Owner | Menjaga scope dan trade-off |
+| Tech Lead | Menilai risiko teknis dan quality gate |
+| Engineer | Eksekusi, review, test, dan komunikasi risiko |
+| QA | Memastikan alur kritikal teruji |
+| On-call | Monitoring dan rollback |
+
+## Checklist: harus dan dilarang
+
+Harus:
+
+- Semua request tercatat.
+- Scope 1 hari adalah deliverable kecil.
+- Ada trade-off yang disepakati.
+- Ada code review dan test kritikal.
+- Ada feature flag, rollback, dan monitoring.
+- Ada komunikasi harian.
+
+Dilarang:
+
+- Menjanjikan seluruh fitur production-ready dalam 1 hari tanpa trade-off.
+- Deploy tanpa rollback plan.
+- Menganggap kode AI benar tanpa review.
+- Menerima semua request sebagai “urgent”.
+- Menyalahkan individu saat bug lolos.
+
+## Template jawaban siap pakai
+
+> Siap, kami bantu kejar. Supaya realistis, hari ini kami bisa selesaikan [deliverable kecil]. Untuk production-ready butuh [tambahan waktu] karena [alasan risiko]. Kalau harus tetap hari ini, kita batasi scope ke [X] dan risikonya [Y]. Mana yang dipilih?
+
+---
+
+Prosedur ini bukan untuk menolak kecepatan. Prosedur ini memastikan “cepat” punya definisi, batas, dan pengaman. Stakeholder boleh mengejar hasil cepat, tetapi tim engineering harus menjaga agar yang cepat tidak berubah menjadi bug di production.
