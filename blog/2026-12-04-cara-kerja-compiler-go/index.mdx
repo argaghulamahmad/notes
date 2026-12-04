@@ -1,0 +1,108 @@
+---
+title: "Cara Kerja Compiler Go: Dari Resep ke Hidangan"
+description: Cerita bergambar tentang perjalanan kode Go dari file sumber sampai menjadi binary, dari parsing, type checking, SSA, sampai linking dan bootstrapping.
+tags: [go, compiler, komik-sains]
+---
+
+Pernah bertanya apa yang terjadi setelah kamu menekan `go build`? Ikuti Rani, murid yang selalu penasaran, dan Profesor Gen di dapur raksasa bernama Gedung Compiler.
+
+## Babak 1: Koki dan Resep (Parsing)
+
+**Latar:** Dapur raksasa di dalam "Gedung Compiler". Profesor Gen dan Rani berdiri di depan meja panjang penuh bahan makanan.
+
+{/* truncate */}
+
+**Profesor Gen:** "Rani, bayangkan compiler Go itu seperti koki super cepat. Tugas pertamanya adalah membaca resep (kode Go) yang kamu tulis. Tapi kokinya tidak langsung memasak. Ia memeriksa dulu setiap kata dan kalimatnya."
+
+**Rani:** "Jadi, dia seperti memastikan semua bahan tertulis dengan benar? Kalau ada yang salah, dia berhenti?"
+
+**Profesor Gen:** "Tepat! Tahap ini disebut **Parsing**. Pertama, kodemu dipecah jadi potongan-potongan kecil bernama *token*. Ini seperti memotong sayuran. Setelah itu, compiler memeriksa tata bahasa (sintaks) untuk membangun **Abstract Syntax Tree (AST)**. AST ini adalah peta resep yang sudah terstruktur rapi, yang bisa dipahami mesin."
+
+**Rani:** "Jadi kalau ada titik koma yang salah, kokinya langsung protes?"
+
+**Profesor Gen:** "Betul. Compiler Go sangat ketat. Bahkan, ia akan menolak resep jika ada bahan (variabel) yang sudah ditulis tapi tidak pernah dipakai. Ini demi kebersihan dan kecepatan dapur di masa depan."
+
+```mermaid
+flowchart TD
+    A["Kode Sumber .go"] --> B["Lexer: Pecah jadi Token"]
+    B --> C["Parser: Cek Sintaks"]
+    C --> D["Bentuk AST"]
+    D --> E["Siap ke Tahap Berikutnya"]
+```
+
+## Babak 2: Menganalisis Bahan (Type Checking dan Optimasi Awal)
+
+**Latar:** Meja analisis di sudut dapur, dengan rak berisi label-label bahan.
+
+**Profesor Gen:** "Sekarang kita punya peta resep (AST). Langkah berikutnya adalah memastikan setiap bahan punya **tipe** yang benar. Misalnya, 'garam' itu harus berbentuk bubuk, bukan cairan. Ini disebut **Type Checking**."
+
+**Rani:** "Apa jadinya kalau tipenya salah?"
+
+**Profesor Gen:** "Compiler akan menolak resep itu. Ia tidak mau mengambil risiko. Selain itu, di tahap ini compiler mulai melakukan optimasi cerdas, seperti **Inlining**."
+
+**Rani:** "Inlining? Itu apa?"
+
+**Profesor Gen:** "Ibaratnya, jika ada instruksi kecil 'cincang bawang' yang sering dipakai, compiler akan mengganti instruksi itu langsung dengan 'cincang' di setiap tempat, tanpa perlu memanggil fungsi terpisah. Ini menghemat waktu. Compiler juga melakukan **Escape Analysis**: ia memutuskan bahan mana yang bisa ditaruh di meja kerja (stack) yang cepat, dan mana yang harus di lemari (heap) yang butuh manajer (Garbage Collector)."
+
+```mermaid
+flowchart LR
+    A["AST dari Babak 1"] --> B["Cek Tipe Data"]
+    B --> C{"Ada Error?"}
+    C -- Ya --> D["Berhenti & Laporkan"]
+    C -- Tidak --> E["Optimasi Awal:<br>Inlining & Escape Analysis"]
+    E --> F["Siap ke SSA"]
+```
+
+## Babak 3: Meracik dengan Resep Super (SSA)
+
+**Latar:** Ruangan dengan papan tulis raksasa penuh panah dan rumus. Di sini, resep diubah menjadi instruksi tingkat rendah.
+
+**Profesor Gen:** "Ini jantungnya compiler Go. Peta resep (AST) tadi kita ubah menjadi bentuk yang sangat efisien bernama **SSA (Static Single Assignment)**. Di SSA, setiap 'variabel' hanya boleh diisi satu kali. Ini seperti menulis resep di mana setiap langkah punya wadah baru."
+
+**Rani:** "Kenapa harus satu kali? Bukankah itu boros wadah?"
+
+**Profesor Gen:** "Justru sebaliknya! Dengan aturan ini, compiler bisa dengan mudah melacak asal-usul setiap nilai. Ia bisa membuang perhitungan yang tidak perlu (Dead Code Elimination), menghapus pengecekan `nil` yang tidak relevan, dan melakukan banyak optimasi lain. SSA membantu compiler Go menghasilkan kode mesin yang cepat. Performanya sering dibandingkan dengan C++, tapi hasilnya selalu bergantung pada jenis beban kerjanya."
+
+**Rani:** "Jadi, ini seperti meracik bahan dengan urutan yang paling efisien, bukan sekadar mengikuti resep mentah?"
+
+**Profesor Gen:** "Analogi yang tepat! Setelah SSA dioptimasi, ia diterjemahkan menjadi instruksi spesifik untuk prosesor komputermu, misalnya Intel atau ARM."
+
+```mermaid
+flowchart TD
+    A["AST Teroptimasi"] --> B["Konversi ke SSA"]
+    B --> C["Optimasi SSA:<br>Buang Kode Mati"]
+    C --> D["Optimasi SSA:<br>Sederhanakan Kontrol"]
+    D --> E["Lowering ke Instruksi Mesin"]
+    E --> F["Kode Objek .a"]
+```
+
+## Babak 4: Menyajikan Hidangan (Linking dan Bootstrapping)
+
+**Latar:** Ruang penyajian. Di sana ada tumpukan kotak makan (file `.a`) dan sebuah piring besar (binary).
+
+**Profesor Gen:** "Setiap file `.go` telah menjadi kotak makan (file objek `.a`) yang berisi kode mesin. Tugas terakhir adalah **Linker**. Ia mengumpulkan semua kotak, menyusunnya, dan menyatukannya menjadi satu hidangan utuh (binary)."
+
+**Rani:** "Apa yang dilakukan linker persisnya?"
+
+**Profesor Gen:** "Ia menyelesaikan alamat semua fungsi dan variabel, membuang bagian yang tidak terpakai (dead code di tingkat program), dan menghasilkan file yang bisa dijalankan. Tapi, ada satu rahasia menarik. Compiler Go ini ditulis dalam bahasa Go sendiri!"
+
+**Rani:** "Lho, bagaimana bisa? Untuk membuat compiler Go, kita butuh compiler Go. Itu seperti ayam dan telur!"
+
+**Profesor Gen:** "Pertanyaan bagus! Ini disebut **Bootstrapping**. Dulu, compiler Go ditulis dalam bahasa C. Sejak Go 1.5, compiler-nya ditulis dalam Go. Kode lama itu diterjemahkan ke Go, sebagian dengan alat bantu otomatis. Untuk membangun compiler Go dari nol, kita menggunakan compiler Go versi lama yang sudah ada. Ini seperti menggunakan korek api lama untuk menyalakan korek api baru. Setelah menyala, korek api baru bisa digunakan untuk menyalakan yang lain."
+
+```mermaid
+flowchart LR
+    subgraph "Masa Lalu"
+        A["Compiler Go v1.4<br>(ditulis dalam C)"] --> B["Compiler Go v1.5+<br>(ditulis dalam Go)"]
+    end
+    subgraph "Sekarang"
+        B --> C["Kompilasi Kode .go"]
+        C --> D["File .a"]
+        D --> E["Linker"]
+        E --> F["Binary Akhir"]
+    end
+```
+
+**Rani:** "Jadi, compiler Go itu bukan hanya alat, tapi juga hasil dari evolusinya sendiri. Keren!"
+
+**Profesor Gen:** "Tepat sekali. Dari resep sederhana, melalui dapur yang canggih, hingga menjadi hidangan siap saji. Itulah perjalanan sebuah kode Go."

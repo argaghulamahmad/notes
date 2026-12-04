@@ -28,6 +28,21 @@ self-help:
   permalink: /self-help
   description: Panduan mandiri untuk perbaikan diri
 
+go:
+  label: Go
+  permalink: /go
+  description: Bahasa pemrograman Go
+
+compiler:
+  label: Compiler
+  permalink: /compiler
+  description: Cara kerja compiler dan toolchain
+
+komik-sains:
+  label: Komik Sains
+  permalink: /komik-sains
+  description: Penjelasan teknis dalam bentuk cerita bergambar
+
 burnout:
   label: Burnout
   permalink: /burnout
