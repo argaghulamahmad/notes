@@ -284,6 +284,18 @@ article {
   font-variant-numeric: tabular-nums;
 }
 
+/* PageFind UI: sharp corners, black/white, inherits site font */
+.pagefind-ui {
+  --pagefind-ui-primary: var(--swiss-black);
+  --pagefind-ui-text: var(--swiss-black);
+  --pagefind-ui-background: var(--swiss-white);
+  --pagefind-ui-border: var(--swiss-black);
+  --pagefind-ui-border-width: 1px;
+  --pagefind-ui-border-radius: 0;
+  --pagefind-ui-tag: var(--swiss-paper);
+  --pagefind-ui-font: inherit;
+}
+
 /* Collapsible "On this page" TOC */
 .toc-collapsible summary {
   cursor: pointer;

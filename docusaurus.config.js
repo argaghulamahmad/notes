@@ -5,6 +5,8 @@
 // See: https://docusaurus.io/docs/api/docusaurus-config
 
 import {themes as prismThemes} from 'prism-react-renderer';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
 import {site} from './src/site.config.js';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
@@ -36,6 +38,18 @@ const config = {
 
   plugins: ['./plugins/site-posts'],
 
+  // KaTeX stylesheet for LaTeX math (remark-math + rehype-katex below).
+  // Pinned to the installed katex version; integrity is its SRI hash.
+  stylesheets: [
+    {
+      href: 'https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.css',
+      type: 'text/css',
+      integrity:
+        'sha384-nH0MfJ44wi1dd7w6jinlyBgljjS8EJAh2JBoRad8a3VDw2K69vfaaqm4WnR+gXtA',
+      crossorigin: 'anonymous',
+    },
+  ],
+
   // Even if you don't use internationalization, you can use this field to set
   // useful metadata like html lang. For example, if your site is Chinese, you
   // may want to replace "en" with "zh-Hans".
@@ -53,6 +67,8 @@ const config = {
         blog: {
           showReadingTime: true,
           blogSidebarCount: 0, // single-column layout, no "Recent posts" sidebar
+          remarkPlugins: [remarkMath],
+          rehypePlugins: [rehypeKatex],
           feedOptions: {
             type: ['rss', 'atom'],
             xslt: true,
@@ -91,6 +107,9 @@ const config = {
           {to: '/about', label: 'About', position: 'left'},
           ...(site.features.showArchives
             ? [{to: '/archive', label: 'Archives', position: 'left'}]
+            : []),
+          ...(site.features.search === 'pagefind'
+            ? [{to: '/search', label: 'Search', position: 'right'}]
             : []),
           {
             href: site.repoUrl,

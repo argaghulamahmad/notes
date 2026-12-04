@@ -16,8 +16,8 @@ export const site = {
   features: {
     showArchives: true, // Archives page + nav link
     lightAndDarkMode: true, // dark mode toggle
-    search: false, // "pagefind" once the dependency is approved
-    dynamicOgImage: false, // not implemented yet (needs plugin)
+    search: 'pagefind', // static PageFind index built by `postbuild`; false to disable
+    dynamicOgImage: true, // per-post PNG generated in postBuild (plugins/site-posts)
     editPost: {
       enabled: true,
       url: 'https://github.com/argaghulamahmad/notes/tree/main/',
