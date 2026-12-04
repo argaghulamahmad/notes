@@ -5,13 +5,14 @@
 // See: https://docusaurus.io/docs/api/docusaurus-config
 
 import {themes as prismThemes} from 'prism-react-renderer';
+import {site} from './src/site.config.js';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: "Arga's Notes",
-  tagline: 'Catatan teknis dan eksperimen',
+  title: site.title,
+  tagline: site.tagline,
   favicon: 'img/favicon.ico',
 
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
@@ -20,10 +21,10 @@ const config = {
   },
 
   // Set the production url of your site here
-  url: 'https://argaghulamahmad.github.io',
+  url: site.siteUrl,
   // Set the /<baseUrl>/ pathname under which your site is served
   // For GitHub pages deployment, it is often '/<projectName>/'
-  baseUrl: '/notes/',
+  baseUrl: site.baseUrl,
   trailingSlash: false,
 
   // GitHub pages deployment config.
@@ -32,6 +33,8 @@ const config = {
   projectName: 'notes', // Usually your repo name.
 
   onBrokenLinks: 'throw',
+
+  plugins: ['./plugins/site-posts'],
 
   // Even if you don't use internationalization, you can use this field to set
   // useful metadata like html lang. For example, if your site is Chinese, you
@@ -48,21 +51,20 @@ const config = {
       ({
         docs: {
           sidebarPath: './sidebars.js',
-          // Please change this to your repo.
-          // Remove this to remove the "edit this page" links.
-          editUrl:
-            'https://github.com/facebook/docusaurus/tree/main/packages/create-docusaurus/templates/shared/',
+          editUrl: site.features.editPost.enabled
+            ? site.features.editPost.url
+            : undefined,
         },
         blog: {
           showReadingTime: true,
+          blogSidebarCount: 0, // single-column layout, no "Recent posts" sidebar
           feedOptions: {
             type: ['rss', 'atom'],
             xslt: true,
           },
-          // Please change this to your repo.
-          // Remove this to remove the "edit this page" links.
-          editUrl:
-            'https://github.com/facebook/docusaurus/tree/main/packages/create-docusaurus/templates/shared/',
+          editUrl: site.features.editPost.enabled
+            ? site.features.editPost.url
+            : undefined,
           // Useful options to enforce blogging best practices
           onInlineTags: 'warn',
           onInlineAuthors: 'warn',
@@ -78,76 +80,29 @@ const config = {
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
-      // Replace with your project's social card
-      image: 'img/docusaurus-social-card.jpg',
       colorMode: {
         respectPrefersColorScheme: true,
+        disableSwitch: !site.features.lightAndDarkMode,
       },
       navbar: {
-        title: "Arga's Notes",
+        title: site.title,
         logo: {
-          alt: "Arga's Notes Logo",
+          alt: `${site.title} Logo`,
           src: 'img/logo.svg',
         },
         items: [
+          {to: '/blog', label: 'Posts', position: 'left'},
+          {to: '/blog/tags', label: 'Tags', position: 'left'},
+          {to: '/about', label: 'About', position: 'left'},
+          ...(site.features.showArchives
+            ? [{to: '/archive', label: 'Archives', position: 'left'}]
+            : []),
           {
-            type: 'docSidebar',
-            sidebarId: 'tutorialSidebar',
-            position: 'left',
-            label: 'Tutorial',
-          },
-          {to: '/blog', label: 'Blog', position: 'left'},
-          {
-            href: 'https://github.com/facebook/docusaurus',
+            href: site.repoUrl,
             label: 'GitHub',
             position: 'right',
           },
         ],
-      },
-      footer: {
-        style: 'dark',
-        links: [
-          {
-            title: 'Docs',
-            items: [
-              {
-                label: 'Tutorial',
-                to: '/docs/intro',
-              },
-            ],
-          },
-          {
-            title: 'Community',
-            items: [
-              {
-                label: 'Stack Overflow',
-                href: 'https://stackoverflow.com/questions/tagged/docusaurus',
-              },
-              {
-                label: 'Discord',
-                href: 'https://discordapp.com/invite/docusaurus',
-              },
-              {
-                label: 'X',
-                href: 'https://x.com/docusaurus',
-              },
-            ],
-          },
-          {
-            title: 'More',
-            items: [
-              {
-                label: 'Blog',
-                to: '/blog',
-              },
-              {
-                label: 'GitHub',
-                href: 'https://github.com/facebook/docusaurus',
-              },
-            ],
-          },
-        ],
-        copyright: `Copyright © ${new Date().getFullYear()} My Project, Inc. Built with Docusaurus.`,
       },
       prism: {
         theme: prismThemes.github,

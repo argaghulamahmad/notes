@@ -1,0 +1,33 @@
+// Unified site config (AstroPaper-style). Read by docusaurus.config.js and by
+// theme/page components. Keep this file free of Node-only or browser-only APIs.
+
+export const site = {
+  title: "Arga's Notes",
+  tagline: 'Catatan teknis dan eksperimen',
+  author: 'Arga',
+  siteUrl: 'https://argaghulamahmad.github.io',
+  baseUrl: '/notes/',
+  repoUrl: 'https://github.com/argaghulamahmad/notes',
+
+  posts: {
+    perIndex: 4, // Recent Posts count on the home page
+  },
+
+  features: {
+    showArchives: true, // Archives page + nav link
+    lightAndDarkMode: true, // dark mode toggle
+    search: false, // "pagefind" once the dependency is approved
+    dynamicOgImage: false, // not implemented yet (needs plugin)
+    editPost: {
+      enabled: true,
+      url: 'https://github.com/argaghulamahmad/notes/tree/main/',
+    },
+  },
+
+  socials: [
+    {name: 'GitHub', href: 'https://github.com/argaghulamahmad'},
+    // Add X / LinkedIn handles here when known.
+  ],
+
+  shareLinks: ['x', 'linkedin'],
+};

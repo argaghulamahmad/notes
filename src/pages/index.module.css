@@ -16,8 +16,37 @@
   }
 }
 
-.buttons {
+.socials {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   justify-content: center;
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+}
+
+.sectionTitle {
+  font-size: 0.875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--swiss-text);
+  font-weight: 400;
+  margin-bottom: 2rem;
+}
+
+.postList {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3rem;
+}
+
+@media screen and (min-width: 768px) {
+  .postList {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.more {
+  margin: 3rem 0 0;
 }
